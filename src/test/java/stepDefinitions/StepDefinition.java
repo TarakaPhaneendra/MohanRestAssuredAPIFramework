@@ -1,21 +1,16 @@
 package stepDefinitions;
 
-import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.equalTo;
-
-import java.util.Arrays;
-
 import org.junit.Assert;
-
-import io.cucumber.java.en.And;
-import io.cucumber.java.en.Given;
-import io.cucumber.java.en.Then;
-import io.cucumber.java.en.When;
 import io.restassured.RestAssured;
-import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.builder.ResponseSpecBuilder;
-import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
+import io.restassured.response.Response;
+
+import static io.restassured.RestAssured.*;
+import static org.hamcrest.Matchers.*;
+import io.cucumber.java.en.Given;
+import Resources.Payloads;
+import Resources.ReusableMethods;
+import io.cucumber.java.en.*;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
 import pojoClasses.AddLocation;
@@ -25,36 +20,20 @@ public class StepDefinition {
 	ResponseSpecification responseSpecification;
 	RequestSpecification requestSpecification;
 	//PlaceResponse   responseResult;
-	String responseResult;
+	Response responseResult;
 	LocationDetails locationDetails;
 	AddLocation addLocation;
 	JsonPath js;
+	Payloads payloadObj = new Payloads();
+	ReusableMethods  reusableMethods = new ReusableMethods();
+	
 	@Given("Create api request for adding a location")
 	public void create_api_request_for_adding_a_location() {
-		RestAssured.baseURI="https://rahulshettyacademy.com";
-		locationDetails = new LocationDetails();
-		 addLocation = new AddLocation();
-		addLocation.setLat(-50.383494);
-		addLocation.setLng(52.427362);
-		locationDetails.setLocation(addLocation);
-		locationDetails.setAccuracy(50);
-		locationDetails.setName("Richmond Circle Banglore");
-		locationDetails.setPhonenumber("(+91) 983 893 1234");
-		locationDetails.setAddress("10th cross, Bengaluru");
-		locationDetails.setTypes(Arrays.asList("shoe park","shop"));
-		locationDetails.setWebsite("http://google.com");
-		locationDetails.setLanguage("French-IN");
 
-		System.out.println(addLocation);
+		 requestSpecification = reusableMethods.getRequestSpecification();
 
-		 requestSpecification = new RequestSpecBuilder().setBaseUri("https://rahulshettyacademy.com")
-		.addQueryParam("key","qaclick123").addHeader("Content-Type","application/json")
-		.setContentType(ContentType.JSON).build();
-
-		 responseSpecification = new ResponseSpecBuilder().expectStatusCode(200)
-		.expectBody("scope",equalTo("APP")).expectHeader("Connection","Keep-Alive").expectContentType(ContentType.JSON).build();
-
-		
+		 responseSpecification = reusableMethods.getResponseSpecification();
+		  locationDetails = payloadObj.addLocationPayload("TestName","9999999999","TestAddress");
 	}
 
 	@When("Do Post call with query parameters")
@@ -63,9 +42,9 @@ public class StepDefinition {
 				.when().post("/maps/api/place/add/json")
 				.then().spec(responseSpecification).
 				//extract().response().as(PlaceResponse.class);
-				extract().response().asString();
+				extract().response();
 System.out.println("Values fetched from response by using jsonpath");
-			js=new JsonPath(responseResult);
+js = new JsonPath(responseResult.asString());
 	}
 
 	
@@ -81,5 +60,47 @@ System.out.println("Values fetched from response by using jsonpath");
 	   String actualScope = js.getString("scope");
 	   Assert.assertEquals("Scope is not correct in response", actualScope,"APP");
 	}
+
+	@Given("Create api request with {string} {string} {string} for adding a location")
+	public void create_api_request_with_for_adding_a_location(String name, String pnoneNumber, String address) {
+
+	    requestSpecification = reusableMethods.getRequestSpecification();
+	    responseSpecification = reusableMethods.getResponseSpecification();
+	  locationDetails = payloadObj.addLocationPayload(name,pnoneNumber,address);
+	}
+	@When("perform {string} with {string} call with query parameters")
+	public void perform_with_call_with_query_parameters(String typeOfRequest, String httpMethod) {
+		if(httpMethod.equalsIgnoreCase("GET")) {
+			responseResult = given().log().all().spec(requestSpecification).body(locationDetails)
+					.when().get("/maps/api/place/add/json")
+					.then().spec(responseSpecification).
+					//extract().response().as(PlaceResponse.class);
+					extract().response();
+		}
+		else if(httpMethod.equalsIgnoreCase("POST")) {
+			responseResult = given().log().all().spec(requestSpecification).body(locationDetails)
+					.when().post("/maps/api/place/add/json")
+					.then().spec(responseSpecification).
+					//extract().response().as(PlaceResponse.class);
+					extract().response();
+		}
+//		responseResult = given().log().all().spec(requestSpecification).body(locationDetails)
+//				.when().post("/maps/api/place/add/json")
+//				.then().spec(responseSpecification).
+//				//extract().response().as(PlaceResponse.class);
+//				extract().response().asString();
+//System.out.println("Values fetched from response by using jsonpath");
+//			js=new JsonPath(responseResult);
+	}
+	
+	
+	
+	
+	
+	
+	 @Then("Verify {string} as {string}")
+	    public void verifyAs(String key, String expectedValue) {
+	       Assert.assertEquals(reusableMethods.getValueOfKeyInResponse(responseResult, key), expectedValue);
+	    }
 
 }
