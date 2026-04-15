@@ -33,4 +33,16 @@ public class Payloads {
 
 	
 	}
+	
+	
+	
+	 public String DeleteLocationPayload(String palceID){
+
+
+	      return "{\n" +
+	              "    \"place_id\":\""+palceID+"\"\n" +
+	              "}\n"  ;
+
+
+	    }
 }
