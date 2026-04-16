@@ -11,10 +11,10 @@ Cookies:		<none>
 Multiparts:		<none>
 Body:
 {
-    "place_id": "c164a1491939ed3e1a600d5aac058084"
+    "place_id": "001094b43c13f3f3929c3e6cb591db3a"
 }
 HTTP/1.1 200 OK
-Date: Wed, 15 Apr 2026 15:19:11 GMT
+Date: Thu, 16 Apr 2026 06:54:26 GMT
 Server: Apache/2.4.52 (Ubuntu)
 Strict-Transport-Security: max-age=604800; includeSubDomains
 Access-Control-Allow-Origin: *
